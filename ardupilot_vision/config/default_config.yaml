@@ -1,0 +1,104 @@
+# ArduPilot Vision - Default Configuration
+# Copy this file to config.yaml and customize as needed
+
+# General settings
+general:
+  log_level: INFO
+  simulation_mode: false  # Set to true to run without hardware
+  data_directory: /var/lib/ardupilot-vision
+
+# MAVLink connection settings
+mavlink:
+  # Connection type: 'serial' or 'udp'
+  connection_type: serial
+
+  # Serial connection settings
+  serial:
+    port: /dev/ttyAMA0
+    baudrate: 57600
+
+  # UDP connection settings
+  udp:
+    host: 127.0.0.1
+    port: 14550
+
+  # Telemetry settings
+  telemetry:
+    rate_hz: 10  # How often to request position updates
+    timeout_seconds: 5
+
+# Vision system settings
+vision:
+  # Camera settings
+  camera:
+    resolution: [640, 480]
+    framerate: 15
+    rotation: 0  # 0, 90, 180, or 270 degrees
+    capture_format: RGB
+
+  # Object detection settings
+  detector:
+    model_path: /opt/ardupilot-vision/models/ssd_mobilenet_v2_coco_quant_postprocess_edgetpu.tflite
+    labels_path: /opt/ardupilot-vision/models/coco_labels.txt
+    confidence_threshold: 0.5
+    use_edge_tpu: true
+
+    # Classes to detect (COCO class IDs)
+    # Common: person=0, car=2, motorcycle=3, airplane=4, bus=5, train=6, truck=7
+    # Animals: bird=14, cat=15, dog=16, horse=17, sheep=18, cow=19, elephant=20
+    target_classes:
+      - 18  # sheep
+      - 19  # cow
+      - 0   # person
+
+  # Object tracking settings
+  tracker:
+    max_disappeared_frames: 30
+    max_distance_threshold: 50  # pixels
+    enable_counting: true
+
+# Mission settings
+mission:
+  # Survey grid settings
+  grid:
+    overlap_percent: 20
+    altitude_meters: 50
+    speed_mps: 5
+
+  # Task settings
+  default_task_timeout_seconds: 300
+  max_retries: 3
+
+# Geofence settings
+geofence:
+  enforce_boundaries: true
+  margin_meters: 10  # Stay this far inside the fence
+
+# API server settings
+api:
+  enabled: true
+  host: 0.0.0.0
+  port: 5000
+  debug: false
+
+  # Authentication (optional)
+  auth:
+    enabled: false
+    api_key: ""  # Set a strong key if enabled
+
+# Logging settings
+logging:
+  file_path: /var/log/ardupilot-vision/vision.log
+  max_size_mb: 10
+  backup_count: 5
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+
+# Data storage settings
+storage:
+  # Where to save captured images
+  image_directory: /var/lib/ardupilot-vision/images
+  # How many images to keep
+  max_images: 1000
+  # Save detection results
+  save_detections: true
+  detection_directory: /var/lib/ardupilot-vision/detections
